@@ -23,7 +23,7 @@
   .sub{font-size:clamp(1rem,2.4vw,1.5rem);color:#c8d4ff;}
   .cards{display:flex;gap:3vw;flex-wrap:wrap;justify-content:center;width:100%;}
   .card{
-    flex:1 1 340px;max-width:480px;background:#141b3d;border-radius:24px;
+    flex:1 1 300px;max-width:420px;background:#141b3d;border-radius:24px;
     padding:4vh 2.5vw;text-decoration:none;color:#fff;
     border:3px solid transparent;transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     display:flex;flex-direction:column;gap:1.6vh;align-items:center;
@@ -33,16 +33,20 @@
   .card.v1:hover{box-shadow:0 12px 40px rgba(62,207,111,.35);}
   .card.v2{border-color:var(--ultron);}
   .card.v2:hover{box-shadow:0 12px 40px rgba(255,71,87,.35);}
+  .card.v3{border-color:var(--gold);}
+  .card.v3:hover{box-shadow:0 12px 40px rgba(255,211,42,.35);}
   .tag{font-size:.85rem;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;
     border-radius:999px;padding:.35em 1.1em;}
   .v1 .tag{background:rgba(62,207,111,.18);color:var(--vision);border:2px solid var(--vision);}
   .v2 .tag{background:rgba(255,71,87,.18);color:#ff7a85;border:2px solid var(--ultron);}
+  .v3 .tag{background:rgba(255,211,42,.18);color:var(--gold);border:2px solid var(--gold);}
   .card h2{font-size:clamp(1.4rem,3vw,2.1rem);}
   .card p{font-size:clamp(.95rem,1.8vw,1.15rem);color:#aab6e8;line-height:1.5;}
   .emoji{font-size:clamp(2.6rem,6vw,4rem);line-height:1;}
   .go{margin-top:1vh;font-weight:bold;font-size:clamp(1rem,2vw,1.3rem);}
   .v1 .go{color:var(--vision);}
   .v2 .go{color:#ff7a85;}
+  .v3 .go{color:var(--gold);}
   footer{position:relative;z-index:1;color:#5a6699;font-size:.9rem;margin-top:2vh;}
   footer a{color:#8fa0e8;}
 </style>
@@ -51,7 +55,7 @@
 <canvas id="sparkles"></canvas>
 <div class="wrap">
   <h1><span class="bot">🤖</span> AI — Your Robot Sidekick!</h1>
-  <p class="sub">Two versions of the deck — pick one to open:</p>
+  <p class="sub">Three decks — pick one to open:</p>
   <div class="cards">
     <a class="card v1" href="version1.html">
       <div class="emoji">🦾</div>
@@ -66,6 +70,13 @@
       <h2>Made with Gemini</h2>
       <p>A fancier remix generated with Gemini — same lesson, upgraded visuals.</p>
       <span class="go">Open Version 2 →</span>
+    </a>
+    <a class="card v3" href="parents.html">
+      <div class="emoji">🧑‍👩‍👧</div>
+      <span class="tag">For parents</span>
+      <h2>Grown-ups' briefing</h2>
+      <p>Four short slides: what the AI apps really let you see, one verified study, and family rules that work.</p>
+      <span class="go">Open the parents' deck →</span>
     </a>
   </div>
   <footer>for the young students of the Vietnamese international school 🇻🇳 · <a href="https://eric-hu.com">eric-hu.com</a></footer>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI — For the grown-ups 🤖</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --muted: #475569;
+    --gold: #facc15;
+    --gold-deep: #ca8a04;
+    --teal: #0d9488;
+    --blue: #2563eb;
+    --green: #15803d;
+    --red: #b91c1c;
+    --card: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; width: 100%; overflow: hidden; }
+  body {
+    font-family: 'Nunito', 'Segoe UI Rounded', 'Trebuchet MS', system-ui, sans-serif;
+    color: var(--ink);
+    background: #070c1a;
+  }
+  h1, h2, h3, .tag, .closing {
+    font-family: 'Fredoka', 'Nunito', 'Segoe UI Rounded', system-ui, sans-serif;
+  }
+
+  #sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  .deck { position: relative; height: 100vh; width: 100vw; z-index: 1; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3.4vh 4vw 9.5vh;
+    text-align: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .slide.active { display: flex; animation: slideEnter .5s cubic-bezier(.22, 1.15, .36, 1); }
+  @keyframes slideEnter {
+    from { opacity: 0; transform: translateY(22px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .bg-intro { background: radial-gradient(1200px 700px at 18% 0%, #1e3a8a 0%, #0b1220 58%, #060b17 100%); }
+  .bg-tool  { background: linear-gradient(145deg, #f0fdfa 0%, #e0f2fe 55%, #fef9c3 100%); }
+  .bg-apps  { background: linear-gradient(160deg, #f8fafc 0%, #eef2ff 60%, #f1f5f9 100%); }
+  .bg-rules { background: linear-gradient(145deg, #fef3c7 0%, #ffe4e6 52%, #e0f2fe 100%); }
+
+  .dark h1, .dark h2, .dark h3 { color: #f8fafc; }
+  .dark p { color: #cbd5e1; }
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 4.2rem);
+    line-height: 1.08;
+    letter-spacing: -.01em;
+    text-shadow: 0 5px 0 rgba(0, 0, 0, .18);
+    margin-bottom: 1.2vh;
+  }
+  h2 {
+    font-size: clamp(1.65rem, 3.5vw, 2.8rem);
+    line-height: 1.14;
+    margin-bottom: 1.6vh;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, .08);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, #fde047, #facc15);
+    color: #422006;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: .38em 1.15em;
+    font-size: clamp(.78rem, 1.25vw, 1rem);
+    letter-spacing: .02em;
+    margin-bottom: 1.5vh;
+    box-shadow: 0 4px 0 var(--gold-deep), 0 8px 18px rgba(0, 0, 0, .2);
+  }
+
+  .lede {
+    font-size: clamp(.95rem, 1.75vw, 1.3rem);
+    line-height: 1.5;
+    max-width: 68ch;
+    color: var(--muted);
+    margin: 0 auto;
+  }
+  .dark .lede { color: #cbd5e1; }
+
+  /* ---------- mascot ---------- */
+  .chibi {
+    width: min(19vw, 205px);
+    height: auto;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .32));
+    animation: floaty 3.4s ease-in-out infinite;
+  }
+  .chibi.small { width: min(13vw, 140px); }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-9px); }
+  }
+  .lamp { animation: lampPulse 1.8s ease-in-out infinite; }
+  @keyframes lampPulse {
+    0%, 100% { opacity: .72; }
+    50%      { opacity: 1; }
+  }
+
+  /* ---------- slide 1 ---------- */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3vw;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    max-width: 1300px;
+  }
+  .intro-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1.6vh; text-align: left; }
+  .dark .intro-col h1 { text-align: left; }
+
+  .quote-card {
+    width: 100%;
+    background: rgba(255, 255, 255, .96);
+    border-left: 8px solid var(--teal);
+    border-radius: 20px;
+    padding: 1.9vh 1.5vw;
+    text-align: left;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .28);
+  }
+  .quote-card p {
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    font-size: clamp(1.05rem, 2vw, 1.6rem);
+    line-height: 1.32;
+    font-weight: 700;
+    color: #0f172a !important;
+  }
+  .quote-card .q-mark { color: var(--teal); font-size: 1.15em; }
+
+  .tip {
+    width: 100%;
+    display: flex;
+    gap: .8vw;
+    align-items: flex-start;
+    text-align: left;
+    background: rgba(250, 204, 21, .14);
+    border: 2px solid rgba(250, 204, 21, .5);
+    border-radius: 18px;
+    padding: 1.4vh 1.2vw;
+  }
+  .tip .ico { font-size: clamp(1.1rem, 1.8vw, 1.45rem); line-height: 1.2; }
+  .tip p { font-size: clamp(.88rem, 1.38vw, 1.06rem); line-height: 1.45; color: #e2e8f0 !important; }
+  .tip p b { color: var(--gold); }
+
+  /* ---------- slide 2 ---------- */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2.2vw;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1320px;
+    text-align: left;
+  }
+  .points { display: flex; flex-direction: column; gap: 1.5vh; justify-content: center; }
+  .point {
+    display: flex;
+    gap: .9vw;
+    align-items: flex-start;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 1.5vh 1.1vw;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .1);
+  }
+  .point .num {
+    flex: 0 0 auto;
+    width: clamp(26px, 2.2vw, 34px);
+    height: clamp(26px, 2.2vw, 34px);
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(.85rem, 1.2vw, 1rem);
+  }
+  .point p { font-size: clamp(.88rem, 1.4vw, 1.1rem); line-height: 1.42; }
+  .point p b { color: #0f172a; }
+
+  .cite {
+    background: var(--card);
+    border-radius: 20px;
+    border-top: 8px solid var(--blue);
+    padding: 1.8vh 1.5vw;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, .13);
+    display: flex;
+    flex-direction: column;
+    gap: .85vh;
+    justify-content: center;
+  }
+  .cite-kicker {
+    font-size: clamp(.62rem, .95vw, .74rem);
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .cite-title {
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    font-size: clamp(1rem, 1.55vw, 1.28rem);
+    line-height: 1.28;
+    color: #0f172a !important;
+  }
+  .cite-meta { font-size: clamp(.72rem, 1.05vw, .88rem); line-height: 1.4; color: #334155 !important; }
+  .cite-find { font-size: clamp(.78rem, 1.12vw, .96rem); line-height: 1.42; color: #1e293b !important; }
+  .cite-quote {
+    font-size: clamp(.78rem, 1.12vw, .96rem);
+    line-height: 1.42;
+    font-style: italic;
+    color: #0f766e !important;
+    border-left: 4px solid #99f6e4;
+    padding-left: .7vw;
+  }
+  .cite-caveat {
+    font-size: clamp(.72rem, 1.02vw, .84rem);
+    line-height: 1.4;
+    color: #9a3412 !important;
+    background: #fff7ed;
+    border-radius: 10px;
+    padding: .55vh .7vw;
+  }
+  .cite a {
+    font-size: clamp(.72rem, 1.02vw, .84rem);
+    color: var(--blue);
+    font-weight: 700;
+    word-break: break-all;
+    text-decoration: none;
+  }
+  .cite a:hover { text-decoration: underline; }
+
+  /* ---------- slide 3 ---------- */
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2vw;
+    width: 100%;
+    max-width: 1450px;
+    align-items: stretch;
+    text-align: left;
+  }
+  .app {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 1.5vh 1.1vw;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, .11);
+    display: flex;
+    flex-direction: column;
+    gap: .7vh;
+    border-top: 7px solid #cbd5e1;
+  }
+  .app.chatgpt { border-top-color: #10a37f; }
+  .app.claude  { border-top-color: #d97706; }
+  .app.gemini  { border-top-color: #4285f4; }
+  .app-head { display: flex; align-items: center; justify-content: space-between; gap: .5vw; }
+  .app-name { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: clamp(1rem, 1.45vw, 1.3rem); }
+  .app-age {
+    font-size: clamp(.66rem, .88vw, .78rem);
+    font-weight: 800;
+    border-radius: 999px;
+    padding: .22em .7em;
+    background: #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .app-age.none { background: #fee2e2; color: var(--red); }
+  .app-feature {
+    font-size: clamp(.74rem, 1vw, .88rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: #0f172a;
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: .5vh .6vw;
+  }
+  .app-feature.none { background: #fef2f2; color: #991b1b; }
+  .app-rows { display: flex; flex-direction: column; gap: .65vh; }
+  .r { display: flex; flex-direction: column; gap: .18vh; }
+  .r-k {
+    font-size: clamp(.63rem, .84vw, .76rem);
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .r.yes .r-k { color: var(--green); }
+  .r.no  .r-k { color: var(--red); }
+  .r.how .r-k { color: #1d4ed8; }
+  .r-v { font-size: clamp(.8rem, 1.06vw, 1rem); line-height: 1.38; color: #334155; }
+  .r-v b { color: #0f172a; }
+
+  .apps-line {
+    font-size: clamp(.86rem, 1.35vw, 1.06rem);
+    line-height: 1.4;
+    font-weight: 700;
+    color: #0f172a;
+    max-width: 1000px;
+    margin: 1.5vh auto .5vh;
+  }
+  .sources {
+    font-size: clamp(.62rem, .78vw, .72rem);
+    line-height: 1.5;
+    color: #7c8798;
+    max-width: 1240px;
+    margin: 0 auto;
+    word-break: break-word;
+  }
+  .sources b { color: #5b6779; }
+
+  /* ---------- slide 4 ---------- */
+  .kicker {
+    font-size: clamp(.72rem, 1.05vw, .86rem);
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #0f766e;
+    margin-bottom: .6vh;
+  }
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2vw;
+    width: 100%;
+    max-width: 1320px;
+    align-items: stretch;
+    text-align: left;
+    margin-bottom: 1.8vh;
+  }
+  .rule {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 1.9vh 1.3vw;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, .12);
+    display: flex;
+    flex-direction: column;
+    gap: .8vh;
+  }
+  .rule .num {
+    width: clamp(28px, 2.4vw, 36px);
+    height: clamp(28px, 2.4vw, 36px);
+    border-radius: 50%;
+    background: var(--gold);
+    color: #422006;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(.9rem, 1.2vw, 1.05rem);
+    box-shadow: 0 3px 0 var(--gold-deep);
+  }
+  .rule h3 { font-size: clamp(1rem, 1.45vw, 1.22rem); line-height: 1.25; }
+  .rule p { font-size: clamp(.82rem, 1.16vw, 1rem); line-height: 1.45; color: var(--muted); }
+  .rule p b { color: #0f172a; }
+
+  .escalate {
+    display: inline-flex;
+    align-items: center;
+    gap: .6vw;
+    background: #fef2f2;
+    border: 2px solid #fecaca;
+    color: var(--red);
+    border-radius: 999px;
+    padding: .7vh 1.4vw;
+    font-size: clamp(.8rem, 1.18vw, .97rem);
+    font-weight: 800;
+    margin-bottom: 2.2vh;
+  }
+  .closing {
+    font-size: clamp(1.15rem, 2.5vw, 2.1rem);
+    line-height: 1.25;
+    font-weight: 700;
+    color: #0f172a;
+    text-shadow: 0 3px 0 rgba(255, 255, 255, .6);
+  }
+  .backlinks {
+    margin-top: 1.6vh;
+    display: flex;
+    gap: 1.4vw;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: clamp(.72rem, 1.05vw, .86rem);
+  }
+  .backlinks a { color: #1d4ed8; font-weight: 700; text-decoration: none; }
+  .backlinks a:hover { text-decoration: underline; }
+
+  /* ---------- chrome ---------- */
+  .nav {
+    position: fixed;
+    left: 50%;
+    bottom: 2.4vh;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: .9vw;
+    z-index: 30;
+  }
+  .nav button {
+    font-family: inherit;
+    background: rgba(15, 23, 42, .55);
+    border: 2px solid rgba(255, 255, 255, .28);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    color: #fff;
+    font-size: .95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s, transform .15s;
+  }
+  .nav button:hover { background: rgba(15, 23, 42, .85); transform: translateY(-2px); }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .45);
+    border: 1px solid rgba(15, 23, 42, .25);
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+  }
+  .dot:hover { background: rgba(255, 255, 255, .8); }
+  .dot.on { background: var(--gold); transform: scale(1.45); box-shadow: 0 0 10px #facc15; }
+
+  .pageno {
+    position: fixed;
+    bottom: 2.4vh;
+    right: 2vw;
+    color: rgba(255, 255, 255, .9);
+    font-family: 'Fredoka', sans-serif;
+    font-size: .92rem;
+    z-index: 30;
+    background: rgba(15, 23, 42, .6);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .hint {
+    position: fixed;
+    top: 1.8vh;
+    right: 1.8vw;
+    color: rgba(255, 255, 255, .8);
+    font-size: .78rem;
+    font-weight: 700;
+    z-index: 30;
+    background: rgba(15, 23, 42, .5);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 980px) {
+    .slide { padding: 3vh 4vw 12vh; justify-content: flex-start; }
+    .intro-grid, .two-col, .apps, .rules { grid-template-columns: minmax(0, 1fr); }
+    .intro-col { align-items: center; text-align: center; }
+    .dark .intro-col h1 { text-align: center; }
+    .chibi { width: 130px; order: -1; }
+    .quote-card, .tip, .points, .cite, .app, .rule { text-align: left; }
+    h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+    h2 { font-size: clamp(1.5rem, 6.4vw, 2rem); }
+    .nav { gap: 12px; }
+    .hint { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chibi, .lamp, .slide.active { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sparkles"></canvas>
+
+<div class="deck">
+
+  <!-- =========================================================
+       SLIDE 1 : FOR THE GROWN-UPS
+    ========================================================= -->
+  <section class="slide bg-intro dark active">
+    <div class="intro-grid">
+      <div class="intro-col">
+        <div class="tag">👋 For the grown-ups · the honest version</div>
+        <h1>For the grown-ups</h1>
+        <p class="lede">Your child has just seen the kids' version of this talk. Same lesson,
+          without the cartoon voice: what these apps really let you see — and what they don't.</p>
+
+        <div class="quote-card">
+          <p><span class="q-mark">“</span>No app shows a parent every word.
+            The strongest safety tool is still a conversation.<span class="q-mark">”</span></p>
+        </div>
+
+        <div class="tip">
+          <span class="ico">💡</span>
+          <p><b>Make it routine, not a punishment.</b> “Show me what you asked it” should sound
+            like “what did you do at school today?” Children who expect the question tend to answer it.</p>
+        </div>
+      </div>
+
+      <div class="intro-col" style="align-items:center;">
+        <svg class="chibi" viewBox="0 0 220 260" role="img" aria-label="Chibi robot mentor">
+          <defs>
+            <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="visorG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0f172a"/><stop offset="1" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          <path d="M110 42 L110 20" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="15" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="3" class="lamp"/>
+          <rect x="46" y="44" width="128" height="104" rx="42" fill="url(#bodyG)" stroke="#475569" stroke-width="4"/>
+          <rect x="32" y="80" width="15" height="34" rx="7" fill="#64748b"/>
+          <rect x="173" y="80" width="15" height="34" rx="7" fill="#64748b"/>
+          <rect x="62" y="62" width="96" height="58" rx="26" fill="url(#visorG)"/>
+          <circle cx="90" cy="91" r="9" fill="#67e8f9"/>
+          <circle cx="130" cy="91" r="9" fill="#67e8f9"/>
+          <circle cx="93" cy="88" r="3" fill="#ffffff"/>
+          <circle cx="133" cy="88" r="3" fill="#ffffff"/>
+          <path d="M97 107 Q110 117 123 107" stroke="#67e8f9" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <rect x="98" y="148" width="24" height="12" fill="#64748b"/>
+          <rect x="62" y="158" width="96" height="66" rx="26" fill="url(#bodyG)" stroke="#475569" stroke-width="4"/>
+          <path d="M110 200 c-9-10-22-4-22 7 0 11 22 21 22 21 s22-10 22-21 c0-11-13-17-22-7 z" fill="#ef4444"/>
+          <rect x="42" y="168" width="16" height="44" rx="8" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+          <rect x="162" y="168" width="16" height="44" rx="8" fill="#94a3b8" stroke="#475569" stroke-width="3"/>
+          <rect x="82" y="222" width="18" height="22" rx="9" fill="#94a3b8"/>
+          <rect x="120" y="222" width="18" height="22" rx="9" fill="#94a3b8"/>
+        </svg>
+        <p class="lede" style="font-size:clamp(.78rem,1.2vw,.94rem);margin-top:1.2vh;">
+          4 slides · about 5 minutes
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 2 : AI IS A TOOL, NOT AN ORACLE
+    ========================================================= -->
+  <section class="slide bg-tool light">
+    <div class="tag">🔍 What the research says</div>
+    <h2>AI is a tool, not an oracle</h2>
+    <div class="two-col">
+      <div class="points">
+        <div class="point">
+          <span class="num">1</span>
+          <p><b>The best users interrogate it.</b> Strong students check claims, test answers and
+            keep the final judgement for themselves — they direct the AI instead of obeying it.</p>
+        </div>
+        <div class="point">
+          <span class="num">2</span>
+          <p><b>Fluency is not accuracy.</b> Confident-and-wrong reads exactly like
+            confident-and-right. Catching that takes human knowledge, not a better prompt.</p>
+        </div>
+        <div class="point">
+          <span class="num">3</span>
+          <p><b>So teach the double-check.</b> “Where did it get that? Can we find it somewhere
+            else?” is the whole skill — and it's the one they'll use for the rest of their lives.</p>
+        </div>
+      </div>
+
+      <div class="cite">
+        <span class="cite-kicker">Verified source · not a blog post</span>
+        <p class="cite-title">“Threshold concepts for writing with AI: Experimentation, expertise, agency”</p>
+        <p class="cite-meta">Abram D. Anders (Iowa State University) &amp; Emily Dux Speltz
+          (Embry-Riddle Aeronautical University) · <i>Computers and Composition</i>, Vol. 81,
+          Article 103008, 2026</p>
+        <p class="cite-find"><b>Finding:</b> productive AI use needs human expertise and dialogue.
+          Students must interrogate what the AI produces rather than simply editing it, because
+          fluent output can be confidently wrong; AI should augment the writer's agency, not replace it.</p>
+        <p class="cite-quote">“It's crucial that students learn to interrogate what AI produces and
+          not just edit it… This means checking claims, refining logic… all work that requires human judgment.”</p>
+        <p class="cite-caveat"><b>Honest caveat:</b> 38 undergraduates on a writing course — not a study
+          of 10-year-olds. The lesson transfers; the sample doesn't.</p>
+        <a href="https://doi.org/10.1016/j.compcom.2026.103008" target="_blank" rel="noopener noreferrer">
+          doi.org/10.1016/j.compcom.2026.103008</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 3 : WHAT THE APPS ACTUALLY LET PARENTS SEE
+    ========================================================= -->
+  <section class="slide bg-apps light">
+    <div class="tag">🛡️ The part parents ask about</div>
+    <h2>What the apps actually let parents see</h2>
+
+    <div class="apps">
+      <div class="app chatgpt">
+        <div class="app-head">
+          <span class="app-name">ChatGPT</span>
+          <span class="app-age">13+ only</span>
+        </div>
+        <div class="app-feature">“Parental controls” · ChatGPT for Teens</div>
+        <div class="app-rows">
+          <div class="r yes">
+            <span class="r-k">You can</span>
+            <span class="r-v">Link to the account, then switch off sensitive content, Voice Mode,
+              image generation, saved memories and Study mode, and set <b>Quiet hours</b>.</span>
+          </div>
+          <div class="r yes">
+            <span class="r-k">Alerts</span>
+            <span class="r-v">Safety notifications in limited high-risk situations (distress,
+              self-harm, eating-disorder signals) — the <b>type</b> of concern, never the chat.</span>
+          </div>
+          <div class="r no">
+            <span class="r-k">You cannot</span>
+            <span class="r-v">Read conversations. OpenAI's own words: parental controls “do not let a
+              parent or guardian read or monitor the teen's conversations.” Support won't hand you a
+              transcript either.</span>
+          </div>
+          <div class="r how">
+            <span class="r-k">To switch on</span>
+            <span class="r-v">Settings → Parental controls → Add family member. Under 13 isn't
+              supported at all. Rollout varies by region.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="app claude">
+        <div class="app-head">
+          <span class="app-name">Claude</span>
+          <span class="app-age none">18+ only</span>
+        </div>
+        <div class="app-feature none">No parental controls exist — nothing to enable</div>
+        <div class="app-rows">
+          <div class="r no">
+            <span class="r-k">You cannot</span>
+            <span class="r-v">Supervise anything in-product: there is no teen tier, no family
+              linking, no parent dashboard, no quiet hours.</span>
+          </div>
+          <div class="r no">
+            <span class="r-k">Why</span>
+            <span class="r-v">Consumer Claude is adults-only. Accounts that look like a minor get
+              disabled pending ID or selfie age checks.</span>
+          </div>
+          <div class="r yes">
+            <span class="r-k">You can</span>
+            <span class="r-v">Only device and browser controls (Apple / Google screen time, filters) —
+              not app-level supervision.</span>
+          </div>
+          <div class="r how">
+            <span class="r-k">Practical</span>
+            <span class="r-v">Not an option for a 10-year-old. Pick an app you can open together.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="app gemini">
+        <div class="app-head">
+          <span class="app-name">Gemini</span>
+          <span class="app-age">Under 13 · Family Link</span>
+        </div>
+        <div class="app-feature">Gemini Apps on a supervised Google Account</div>
+        <div class="app-rows">
+          <div class="r yes">
+            <span class="r-k">You can</span>
+            <span class="r-v">Turn Gemini Apps on/off, rely on the added content filters for minors,
+              set screen-time limits and manage activity settings from Family Link.</span>
+          </div>
+          <div class="r no">
+            <span class="r-k">You cannot</span>
+            <span class="r-v">See a chat summary in Family Link. Chats appear only as “Gemini Apps
+              Activity” in <b>your child's</b> account — and Keep Activity isn't available under 13,
+              so there may be nothing stored.</span>
+          </div>
+          <div class="r how">
+            <span class="r-k">To switch on</span>
+            <span class="r-v">Family Link app → Controls → Gemini → Gemini Apps. Requires a
+              supervised child account; not available in the EEA, Switzerland or the UK.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="apps-line">Nobody hands you a transcript. Supervision is settings, schedules and rare
+      alerts — so use the account you can open together, and keep the conversation going.</p>
+
+    <p class="sources"><b>Sources (verified 28 Nov 2026):</b>
+      openai.com/index/introducing-parental-controls · help.openai.com/en/articles/12315553 ·
+      openai.com/index/chatgpt-for-teens · support.claude.com/en/articles/15171100 ·
+      anthropic.com/legal/consumer-terms · support.google.com/gemini/answer/16109150 ·
+      support.google.com/gemini/answer/13278892</p>
+  </section>
+
+  <!-- =========================================================
+       SLIDE 4 : FAMILY RULES THAT WORK
+    ========================================================= -->
+  <section class="slide bg-rules light">
+    <div class="tag">🏠 What works at home</div>
+    <h2>Family rules that work</h2>
+    <p class="kicker">Robot explains. Humans listen. Grown-ups help.</p>
+
+    <div class="rules">
+      <div class="rule">
+        <span class="num">1</span>
+        <h3>Devices in shared spaces</h3>
+        <p>Kitchen, lounge or hallway — not bedrooms, and not overnight. The AI conversation is
+          easier to join when it's happening in the room you're in.</p>
+      </div>
+      <div class="rule">
+        <span class="num">2</span>
+        <h3>Big life stuff → a grown-up</h3>
+        <p>The same rule they just learned in the kids' deck: homework and facts can go to the
+          robot. <b>Bullying, bodies changing, health, relationships and anything unsafe go to a
+          person.</b></p>
+      </div>
+      <div class="rule">
+        <span class="num">3</span>
+        <h3>Ask, don't audit</h3>
+        <p>A daily “what did you ask it today?” beats a surprise phone check — and try the same
+          question yourself, so it's a shared habit rather than an inspection.</p>
+      </div>
+    </div>
+
+    <div class="escalate">🚩 Bullying · body changes · health worries · unsafe contact → a parent first, never an AI</div>
+
+    <p class="closing">Curiosity deserves answers. Big decisions deserve a human.</p>
+
+    <div class="backlinks">
+      <a href="version2.html">← Back to the kids' deck</a>
+      <a href="index.html">Deck chooser</a>
+    </div>
+  </section>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="go(-1)" aria-label="Previous slide">◀</button>
+  <span id="dots" style="display:flex;gap:8px;align-items:center;"></span>
+  <button onclick="go(1)" aria-label="Next slide">▶</button>
+</div>
+<div class="pageno" id="pageno" aria-live="polite">1 / 4</div>
+<div class="hint">← → keys · swipe</div>
+
+<script>
+  /* ---------- slide navigation ---------- */
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsBox = document.getElementById('dots');
+  let cur = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.title = `Slide ${i + 1}`;
+    d.setAttribute('role', 'button');
+    d.setAttribute('aria-label', `Go to slide ${i + 1}`);
+    d.onclick = () => show(i);
+    dotsBox.appendChild(d);
+  });
+  const dots = [...dotsBox.children];
+
+  function show(i) {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle('active', j === cur));
+    dots.forEach((d, j) => d.classList.toggle('on', j === cur));
+    document.getElementById('pageno').textContent = `${cur + 1} / ${slides.length}`;
+  }
+  function go(d) { show(cur + d); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && e.target.tagName === 'BUTTON') return; // native click wins
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+
+  /* ---------- tap / swipe ---------- */
+  let tx = null, ty = null;
+  document.addEventListener('touchstart', (e) => {
+    tx = e.changedTouches[0].clientX;
+    ty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+    tx = ty = null;
+  }, { passive: true });
+
+  /* ---------- ambient sparkles ---------- */
+  const cv = document.getElementById('sparkles'), cx = cv.getContext('2d');
+  let W, H;
+  const ps = [];
+  function rs() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  rs();
+  addEventListener('resize', rs);
+  const cols = ['#3ecf6f', '#ffd32a', '#ff4757', '#8fa0e8'];
+  for (let i = 0; i < 48; i++) ps.push({
+    x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: Math.random() * 2 + .6, s: Math.random() * .32 + .12,
+    c: cols[i % 4], a: Math.random()
+  });
+  (function tick() {
+    cx.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.y -= p.s; p.a += 0.02;
+      if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
+      cx.globalAlpha = .14 + .28 * Math.abs(Math.sin(p.a));
+      cx.fillStyle = p.c;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  show(0);
+</script>
+</body>
+</html>
